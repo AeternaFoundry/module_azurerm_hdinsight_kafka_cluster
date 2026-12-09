@@ -125,6 +125,11 @@ Optional:
         - is_default (required)
         - storage_account_id (required)
         - user_assigned_identity_id (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -275,6 +280,12 @@ EOT
       is_default                = bool
       storage_account_id        = string
       user_assigned_identity_id = string
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
