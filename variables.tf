@@ -331,6 +331,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.hdinsight_kafka_clusters : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.hdinsight_kafka_clusters : (
         (can(regex("^(\\d)+(.){1}(\\d)+$", v.cluster_version))) || (can(regex("^(\\d)+(.)(\\d)+(.)(\\d)+(.)(\\d)+$", v.cluster_version)))
       )
     ])
@@ -342,7 +350,7 @@ EOT
         contains(["Premium", "Standard"], v.tier)
       )
     ])
-    error_message = "must be one of: Premium, Standard"
+    error_message = "must be one of: \"Premium\", \"Standard\""
   }
   validation {
     condition = alltrue([
@@ -350,7 +358,7 @@ EOT
         contains(["1.0", "1.1", "1.2", "1.3"], v.tls_min_version)
       )
     ])
-    error_message = "must be one of: 1.0, 1.1, 1.2, 1.3"
+    error_message = "must be one of: \"1.0\", \"1.1\", \"1.2\", \"1.3\""
   }
   validation {
     condition = alltrue([
@@ -358,7 +366,15 @@ EOT
         v.network == null || (v.network.connection_direction == null || (contains(["Inbound", "Outbound"], v.network.connection_direction)))
       )
     ])
-    error_message = "must be one of: Inbound, Outbound"
+    error_message = "must be one of: \"Inbound\", \"Outbound\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.hdinsight_kafka_clusters : (
+        v.security_profile == null || (can(regex("^(/[^/]+/[^/]+)+$", v.security_profile.aadds_resource_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -387,6 +403,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.hdinsight_kafka_clusters : (
+        v.security_profile == null || (can(regex("^(/[^/]+/[^/]+)+$", v.security_profile.msi_resource_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.hdinsight_kafka_clusters : (
         v.security_profile == null || (v.security_profile.cluster_users_group_dns == null || (alltrue([for x in v.security_profile.cluster_users_group_dns : length(x) > 0])))
       )
     ])
@@ -403,6 +427,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.hdinsight_kafka_clusters : (
+        v.storage_account == null || alltrue([for item in v.storage_account : (item.storage_account_id == null || (can(regex("^(/[^/]+/[^/]+)+$", item.storage_account_id))))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.hdinsight_kafka_clusters : (
+        v.storage_account_gen2 == null || (can(regex("^(/[^/]+/[^/]+)+$", v.storage_account_gen2.storage_account_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.hdinsight_kafka_clusters : (
         v.storage_account_gen2 == null || (length(v.storage_account_gen2.filesystem_id) > 0)
       )
     ])
@@ -411,10 +451,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.hdinsight_kafka_clusters : (
+        v.storage_account_gen2 == null || (can(regex("^(/[^/]+/[^/]+)+$", v.storage_account_gen2.user_assigned_identity_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.hdinsight_kafka_clusters : (
         v.private_link_configuration == null || (v.private_link_configuration.ip_configuration.private_ip_allocation_method == null || (contains(["dynamic", "static"], v.private_link_configuration.ip_configuration.private_ip_allocation_method)))
       )
     ])
-    error_message = "must be one of: dynamic, static"
+    error_message = "must be one of: \"dynamic\", \"static\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.hdinsight_kafka_clusters : (
+        v.private_link_configuration == null || (v.private_link_configuration.ip_configuration.subnet_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.private_link_configuration.ip_configuration.subnet_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -430,7 +486,15 @@ EOT
         v.disk_encryption == null || alltrue([for item in v.disk_encryption : (item.encryption_algorithm == null || (contains(["RSA-OAEP", "RSA-OAEP-256", "RSA1_5"], item.encryption_algorithm)))])
       )
     ])
-    error_message = "must be one of: RSA-OAEP, RSA-OAEP-256, RSA1_5"
+    error_message = "must be one of: \"RSA-OAEP\", \"RSA-OAEP-256\", \"RSA1_5\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.hdinsight_kafka_clusters : (
+        v.disk_encryption == null || alltrue([for item in v.disk_encryption : (item.key_vault_managed_identity_id == null || (can(regex("^(/[^/]+/[^/]+)+$", item.key_vault_managed_identity_id))))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -488,6 +552,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 26 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
