@@ -294,7 +294,7 @@ EOT
         can(regex("(^[a-zA-Z0-9])([a-zA-Z0-9-]{1,57})([a-zA-Z0-9]$)", v.name))
       )
     ])
-    error_message = "[from validate.HDInsightName: must match (^[a-zA-Z0-9])([a-zA-Z0-9-]{1,57})([a-zA-Z0-9]$)]"
+    error_message = "must be 59 characters or less and can contain letters, numbers, and hyphens (but the first and last character must be a letter or number)"
   }
   validation {
     condition = alltrue([
@@ -552,6 +552,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
